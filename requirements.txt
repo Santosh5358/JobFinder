@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════
+# JobFinder — Python Dependencies
+# ═══════════════════════════════════════
+
+# Web Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Database
+sqlalchemy==2.0.36
+
+# Resume Parsing
+pdfplumber==0.11.4
+python-docx==1.1.2
+
+# Job Scraping
+httpx==0.28.1
+beautifulsoup4==4.12.3
+
+# NLP / Matching
+scikit-learn==1.6.1
+
+# AI Resume Optimization
+openai==1.59.5
+
+# Scheduling
+apscheduler==3.10.4
+
+# Utilities
+python-dotenv==1.0.1
+python-multipart==0.0.20
+pydantic[email]==2.10.4
+
+# Browser Automation
+playwright==1.59.0
+
+# PDF Resume Generation
+reportlab

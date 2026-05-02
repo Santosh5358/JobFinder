@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobFinder — Smart Job Matching & Resume Optimization</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo">⚡</span> JobFinder
+            </div>
+            <div class="nav-links">
+                <a href="#" data-tab="dashboard" class="nav-link active">Dashboard</a>
+                <a href="#" data-tab="jobs" class="nav-link">Jobs</a>
+                <a href="#" data-tab="applications" class="nav-link">Applications</a>
+                <a href="#" data-tab="profile" class="nav-link">Profile</a>
+                <a href="#" data-tab="settings" class="nav-link">Settings</a>
+            </div>
+        </nav>
+
+        <!-- Hero / Onboarding -->
+        <section id="onboarding" class="hero">
+            <div class="hero-content">
+                <h1>Find Your Perfect Job, <span class="highlight">Automatically</span></h1>
+                <p class="hero-sub">
+                    Upload your resume and let AI match you with the best opportunities
+                    from India's top companies and remote positions worldwide.
+                </p>
+                <div class="onboard-form">
+                    <input type="text" id="userName" placeholder="Your name" class="input" />
+                    <input type="email" id="userEmail" placeholder="your@email.com" class="input" />
+                    <button id="btnGetStarted" class="btn btn-primary">Get Started</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="page hidden">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <div class="user-badge" id="userBadge"></div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="statJobs">0</div>
+                    <div class="stat-label">Jobs Found</div>
+                </div>
+                <div class="stat-card accent">
+                    <div class="stat-number" id="statMatches">0</div>
+                    <div class="stat-label">Matches (≥60%)</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-number" id="statApplied">0</div>
+                    <div class="stat-label">Applied</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statSkills">0</div>
+                    <div class="stat-label">Skills Detected</div>
+                </div>
+            </div>
+
+            <!-- Resume Upload -->
+            <div class="card">
+                <h3>📄 Your Resume</h3>
+                <div id="resumeStatus" class="resume-status">No resume uploaded yet</div>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="resumeFile" accept=".pdf,.docx,.doc,.txt" hidden />
+                    <p>Drag & drop your resume here or <button class="btn btn-outline" id="btnBrowse">Browse</button></p>
+                    <span class="upload-hint">Supports PDF, DOCX, DOC, TXT</span>
+                </div>
+                <div id="resumeDetails" class="resume-details hidden"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="action-bar">
+                <button id="btnFetchJobs" class="btn btn-primary">🔍 Fetch New Jobs</button>
+                <button id="btnMatchJobs" class="btn btn-accent" disabled>🎯 Match & Score Jobs</button>
+                <button id="btnAutoApply" class="btn btn-success" disabled>🚀 Auto-Apply (Matched)</button>
+                <button id="btnRunWorkflow" class="btn btn-outline">⚡ Run Full Workflow</button>
+            </div>
+
+            <!-- Match Results -->
+            <div id="matchResults" class="card hidden">
+                <h3>🎯 Job Matches</h3>
+                <div id="matchList" class="match-list"></div>
+            </div>
+        </section>
+
+        <!-- Jobs Browser -->
+        <section id="jobs" class="page hidden">
+            <div class="page-header">
+                <h2>Job Board</h2>
+                <div class="search-bar">
+                    <input type="text" id="jobSearch" placeholder="Search jobs…" class="input" />
+                    <select id="jobFilter" class="input select">
+                        <option value="">All Companies</option>
+                        <option value="career_amazon">Amazon</option>
+                        <option value="career_microsoft">Microsoft</option>
+                        <option value="career_google">Google</option>
+                        <option value="career_wipro">Wipro</option>
+                        <option value="career_tcs">TCS</option>
+                        <option value="career_cisco">Cisco</option>
+                        <option value="career_accenture">Accenture</option>
+                    </select>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remoteOnly" /> Remote Only
+                    </label>
+                </div>
+            </div>
+            <div id="jobList" class="job-grid">
+                <p class="placeholder-text">Click "Fetch New Jobs" from the Dashboard to populate jobs.</p>
+            </div>
+        </section>
+
+        <!-- Applications -->
+        <section id="applications" class="page hidden">
+            <div class="page-header">
+                <h2>My Applications</h2>
+            </div>
+            <div class="card" style="margin-bottom:1rem">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                    <span style="color:var(--text-muted);font-size:0.9rem">View:</span>
+                    <button id="appsFilterAll" class="btn btn-sm">All</button>
+                    <button id="appsFilterAuto" class="btn btn-sm btn-outline">Auto-applied</button>
+                    <button id="appsFilterManual" class="btn btn-sm btn-outline">Manual queue</button>
+                </div>
+            </div>
+            <div id="manualQueue" class="card" style="margin-bottom:1rem;display:none"></div>
+            <div id="appList" class="app-list">
+                <p class="placeholder-text">No applications yet. Match and apply to jobs from the Dashboard.</p>
+            </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings" class="page hidden">
+            <div class="page-header">
+                <h2>Settings</h2>
+            </div>
+            <div class="card">
+                <h3>Workflow Configuration</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label>Match Threshold</label>
+                        <input type="range" id="settingThreshold" min="0" max="100" value="60" class="slider" />
+                        <span id="thresholdValue">60%</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Job Scan Interval (minutes)</label>
+                        <input type="number" id="settingInterval" value="60" min="5" max="1440" class="input" />
+                    </div>
+                    <div class="setting-item">
+                        <label>Search Keywords</label>
+                        <input type="text" id="settingKeywords" value="software developer" class="input" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Diagram -->
+            <div class="card">
+                <h3>⚡ Automation Workflow</h3>
+                <div class="workflow-diagram">
+                    <div class="wf-node trigger">
+                        <div class="wf-icon">⏰</div>
+                        <div class="wf-label">Cron Trigger</div>
+                        <div class="wf-desc">Runs every 60 min</div>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node fetch">
+                        <div class="wf-icon">🌐</div>
+                        <div class="wf-label">Browse Careers</div>
+                        <div class="wf-desc">Company portals + Remote</div>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node filter">
+                        <div class="wf-icon">🎯</div>
+                        <div class="wf-label">Match & Filter</div>
+                        <div class="wf-desc">≥60% threshold</div>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node optimize">
+                        <div class="wf-icon">✨</div>
+                        <div class="wf-label">Tailor Resume</div>
+                        <div class="wf-desc">AI optimization</div>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node" style="border-color:#8b5cf6">
+                        <div class="wf-icon">🤖</div>
+                        <div class="wf-label">Auto-Apply</div>
+                        <div class="wf-desc">Browser automation</div>
+                    </div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-node notify">
+                        <div class="wf-icon">📧</div>
+                        <div class="wf-label">Notify</div>
+                        <div class="wf-desc">Email + track</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile & Tracker -->
+        <section id="profile" class="page hidden">
+            <div class="page-header">
+                <h2>Profile & Job Hunt Tracker</h2>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="profile-grid">
+                <div class="card profile-card">
+                    <h3>👤 My Profile</h3>
+                    <div class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profileName" class="input" placeholder="Your full name" />
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profileEmail" class="input" placeholder="you@example.com" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="profilePhone" class="input" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                            <div class="form-group">
+                                <label>Target Role</label>
+                                <input type="text" id="profileTargetRole" class="input" placeholder="e.g. Full Stack Developer" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Location</label>
+                                <input type="text" id="profileTargetLocation" class="input" placeholder="e.g. Bangalore, Remote" />
+                            </div>
+                            <div class="form-group">
+                                <label>Weekly Apply Goal</label>
+                                <input type="number" id="profileWeeklyGoal" class="input" min="1" max="100" value="20" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>🔗 LinkedIn Profile URL</label>
+                                <input type="url" id="profileLinkedIn" class="input" placeholder="https://linkedin.com/in/yourprofile" />
+                            </div>
+                            <div class="form-group">
+                                <label>🔗 Portfolio / GitHub URL</label>
+                                <input type="url" id="profileNaukri" class="input" placeholder="https://github.com/yourprofile" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Job Hunt Start</label>
+                                <input type="date" id="profileHuntStart" class="input" />
+                            </div>
+                            <div class="form-group">
+                                <label>Job Hunt Deadline</label>
+                                <input type="date" id="profileHuntDeadline" class="input" />
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button onclick="saveProfile()" class="btn btn-primary">💾 Save Profile</button>
+                            <a id="linkedinLink" href="#" target="_blank" class="btn btn-outline" style="display:none">Open LinkedIn ↗</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Profile Suggestions -->
+                <div class="card suggestions-card">
+                    <h3>🤖 AI Profile Suggestions</h3>
+                    <p class="card-desc">Get AI-powered tips to optimize your profile based on trending job requirements.</p>
+                    <button onclick="getProfileSuggestions()" class="btn btn-primary" id="suggestBtn">✨ Generate Suggestions</button>
+                    <div id="suggestionsResult" class="suggestions-result hidden"></div>
+                </div>
+            </div>
+
+            <!-- Job Hunt Tracker -->
+            <div class="card tracker-card">
+                <h3>📊 3-Month Job Hunt Tracker</h3>
+                <div id="trackerContent" class="tracker-content">
+                    <p class="placeholder-text">Save your profile with hunt start/deadline dates to see tracking stats.</p>
+                </div>
+            </div>
+
+            <!-- Auto-Apply on Career Pages -->
+            <div class="card account-card">
+                <h3>🤖 Auto-Apply on Company Career Pages</h3>
+                <p class="card-desc">
+                    JobFinder browses company career pages (Amazon, Google, Adobe, etc.), finds matching jobs,
+                    tailors your resume, and auto-applies — just like a real person would.
+                </p>
+
+                <div id="accountStatus" class="account-status">
+                    <p class="placeholder-text">Click "Auto-Apply All" to start applying to all matched jobs on their career pages.</p>
+                </div>
+
+                <div class="auto-apply-section">
+                    <h4>🚀 Career Page Auto-Apply</h4>
+                    <div class="account-actions">
+                        <button onclick="batchBrowserApply()" class="btn btn-accent">🚀 Auto-Apply All Ready Jobs</button>
+                        <button onclick="closeBrowser()" class="btn btn-outline" style="margin-left:auto">🔒 Close Browser</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p id="loadingText">Processing…</p>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
